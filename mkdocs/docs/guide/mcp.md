@@ -69,6 +69,38 @@ It is a separate program and uses the normal [API](../api/index.md). Typserif it
 
 To try it, ask: "Use Typserif to show which account you are connected to."
 
+### Several Typserif servers
+
+Each login is saved as a profile. Log in once for each server and give it a name:
+
+```bash
+typserif-mcp login https://typst.example.com --profile work
+typserif-mcp login http://localhost:3000 --profile home
+```
+
+The newest login is in use. Switch at any time:
+
+```bash
+typserif-mcp use work
+```
+
+Then restart your AI app, or reconnect the server in it. In Claude Code, use `/mcp`. You do not have to change the settings of the app.
+
+| Command | What it does |
+|---|---|
+| `typserif-mcp profiles` | Shows every profile and marks the one in use |
+| `typserif-mcp use <profile>` | Switches to a profile |
+| `typserif-mcp logout <profile>` | Removes a profile from your computer |
+
+To use several servers at the same time, add each one to your app under its own name, with a fixed profile:
+
+```bash
+claude mcp add --scope user typserif-work -- typserif-mcp --profile work
+claude mcp add --scope user typserif-home -- typserif-mcp --profile home
+```
+
+`typserif-mcp use` does not change servers that were added with `--profile`.
+
 ## On the web
 
 ChatGPT, Claude and Gemini on the web need a [shared server](../self-hosting/mcp.md) with a public HTTPS address. `localhost` and addresses inside your network do not work for them. The steps use `https://mcp.example.com/mcp`. Replace it with the address of your server.
@@ -170,14 +202,16 @@ Claude Code, Codex and Gemini CLI can use the shared server too. Create a key fo
 
 ## Disconnecting
 
-Delete the app's key in **Settings → API Keys**. It stops working right away. `typserif-mcp logout` also removes the saved login from your computer.
+Delete the app's key in **Settings → API Keys**. It stops working right away. `typserif-mcp logout` also removes the profile in use from your computer. Add a name to remove another one.
 
 ## If something does not work
 
 | Problem | What to do |
 |---|---|
 | Typserif could not be reached | Check the address, including `http://` or `https://`. A server on your own computer usually needs `http://localhost:3000`. |
-| The key is refused | It was deleted or has expired. Run `typserif-mcp login` again. |
+| The key is refused | It was deleted or has expired. Run `typserif-mcp login` again, with `--profile <name>` if you have several profiles. |
+| The app still uses the old server | Restart the app after `typserif-mcp use`. Check that its settings do not contain `--profile`, `TYPSERIF_PROFILE`, `TYPSERIF_URL` or `TYPSERIF_API_KEY`. |
+| No profile is in use | Choose one with `typserif-mcp use <profile>`. `typserif-mcp profiles` shows their names. |
 | Tools are missing | The key does not have that permission, or an administrator turned it off. Connect again with the permissions you need. |
 | The app does not find `typserif-mcp` | Use the full path, such as `/home/alice/.local/bin/typserif-mcp`. |
 | "This server does not allow signing in to this app" | Ask whoever runs the server to add the app's host to `MCP_SIGN_IN_HOSTS`. |
